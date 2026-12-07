@@ -1,0 +1,9 @@
+Description:
+⚡ Super Jinx — 3x-ui v2.9.4 with the Super Jinx banner, one-click Railway deploy behind Caddy. VLESS WS /jinx + XHTTP /jinx-x inbounds, auto subscription. Fast · Free · Secure. Free panels & configs 👉 t.me/Super_Jinx
+
+Website:
+https://t.me/Super_Jinx
+(or your GitHub Pages URL: https://<user>.github.io/<repo>/)
+
+Topics:
+3x-ui, xray, vless, xhttp, websocket, v2ray, railway, caddy, proxy, vpn, subscription, telegram, super-jinx, docker, self-hosted

@@ -1,0 +1,52 @@
+{
+	admin off
+	auto_https off
+	servers {
+		protocols h1 h2c
+	}
+}
+:{$PORT:8080} {
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	@ws path {$WS_PATH:/jinx} {$WS_PATH:/jinx}/*
+	reverse_proxy @ws 127.0.0.1:10001 {
+		flush_interval -1
+		stream_close_delay 5m
+		transport http {
+			keepalive 2m
+			keepalive_idle_conns 64
+		}
+	}
+
+	@xhttp path {$XHTTP_PATH:/jinx-x} {$XHTTP_PATH:/jinx-x}/*
+	reverse_proxy @xhttp h2c://127.0.0.1:10002 {
+		flush_interval -1
+		stream_close_delay 5m
+		transport http {
+			versions h2c
+			keepalive 2m
+			keepalive_idle_conns 64
+			read_timeout 0
+		}
+	}
+
+	# Subscription: only /<SUB_PATH>/<id> style URLs; bare dir listing -> 404
+	@subroot path /{$SUB_PATH} /{$SUB_PATH}/ /{$SUB_PATH}-json/ /{$SUB_PATH}-clash/
+	respond @subroot 404
+	@sub path /{$SUB_PATH}/* /{$SUB_PATH}-json/* /{$SUB_PATH}-clash/*
+	reverse_proxy @sub 127.0.0.1:2096 {
+		header_down Cache-Control "no-store, private"
+	}
+
+	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/*
+	reverse_proxy @panel 127.0.0.1:2053
+
+	respond /robots.txt "User-agent: *
+Disallow: /" 200
+	respond 404
+}
